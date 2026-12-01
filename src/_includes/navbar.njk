@@ -1,0 +1,29 @@
+<nav class="navbar navbar-expand-xxl bg-body-tertiary">
+  <div class="container">
+    <a class="navbar-brand" href="/{{ page.lang or 'en' }}/">howto-11ty</a>
+    {#- Language switch and search stay visible at every width; only the page links collapse. #}
+    <div class="d-flex align-items-center gap-2 ms-auto">
+      {#- Link to this same page in the other language(s). -#}
+      {%- for link in page.url | locale_links %}
+      <a class="btn btn-sm btn-outline-secondary" href="{{ link.url }}" lang="{{ link.lang }}" hreflang="{{ link.lang }}">{{ i18n[link.lang].languageName }}</a>
+      {%- endfor %}
+      {#- Pagefind Component UI picks the index matching <html lang>. Under a path prefix it needs both
+          bundle-path (where its files are; a module script can't detect it) and base-url (for result links). #}
+      <pagefind-config bundle-path="{{ '/pagefind/' | htmlBaseUrl }}" base-url="{{ '/' | htmlBaseUrl }}"></pagefind-config>
+      <pagefind-modal-trigger></pagefind-modal-trigger>
+      <pagefind-modal></pagefind-modal>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#site-nav" aria-controls="site-nav" aria-expanded="false" aria-label="{{ t.toggleNav }}">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+    </div>
+    <div class="collapse navbar-collapse order-last" id="site-nav">
+      <ul class="navbar-nav me-auto">
+        {%- for entry in collections[page.lang or 'en'] | eleventyNavigation %}
+        <li class="nav-item">
+          <a class="nav-link{% if entry.url == page.url %} active{% endif %}" href="{{ entry.url }}"{% if entry.url == page.url %} aria-current="page"{% endif %}>{{ entry.title }}</a>
+        </li>
+        {%- endfor %}
+      </ul>
+    </div>
+  </div>
+</nav>
