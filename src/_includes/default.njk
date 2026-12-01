@@ -1,0 +1,37 @@
+{%- set t = i18n[page.lang] or i18n.en -%}
+<!doctype html>
+<html lang="{{ page.lang or 'en' }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% if title %}{{ title }} · {% endif %}howto-11ty</title>
+  {#- Every language version of this page, including this one, as full URLs (search engines require both). #}
+  {%- for link in page.url | locale_links({ includeCurrent: true }) %}
+  <link rel="alternate" hreflang="{{ link.lang }}" href="{{ site.url }}{{ link.url | htmlBaseUrl }}">
+  {%- endfor %}
+  <link rel="alternate" hreflang="x-default" href="{{ site.url }}{{ '/' | htmlBaseUrl }}">
+  <link rel="stylesheet" href="/assets/vendor/bootstrap.min.css">
+  <link rel="stylesheet" href="/assets/vendor/prism.min.css">
+  <link rel="stylesheet" href="/pagefind/pagefind-component-ui.css">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <script src="/assets/vendor/bootstrap.bundle.min.js" defer></script>
+  <script src="/pagefind/pagefind-component-ui.js" type="module"></script>
+</head>
+<body>
+  {% include "navbar.njk" %}
+  <main class="container py-4"{% if translation != "pending" %} data-pagefind-body{% endif %}>
+    {% if translation == "machine-draft" %}
+    <div class="alert alert-warning" role="note">{{ t.machineDraft }}</div>
+    {% endif %}
+    {% if title %}<h1>{{ title }}</h1>{% endif %}
+    {% if translation == "pending" %}
+    <div class="alert alert-info">
+      Esta página aún no está traducida. La versión en inglés se está actualizando y se traducirá cuando esté lista.
+      <a href="{{ page.url | locale_url('en') }}" lang="en" hreflang="en">Read it in English</a>.
+    </div>
+    {% endif %}
+    {{ content | safe }}
+  </main>
+  {% include "footer.njk" %}
+</body>
+</html>

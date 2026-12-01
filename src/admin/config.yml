@@ -1,0 +1,45 @@
+# Sveltia CMS for this site: https://sveltiacms.app/docs
+# Sign in with a GitHub personal access token ("Sign In Using Access Token"), or open
+# http://localhost:8080/admin/ in a Chromium browser and choose
+# "Work with Local Repository".
+backend:
+  name: github
+  repo: PULdischo/howto-11ty
+  branch: main
+
+media_folder: src/assets/img
+public_folder: /assets/img
+
+# English and Spanish versions of each page: src/en/<slug>.md and src/es/<slug>.md
+i18n:
+  structure: multiple_folders
+  locales: [en, es]
+  default_locale: en
+
+collections:
+  - name: pages
+    label: Pages
+    label_singular: Page
+    folder: src
+    extension: md
+    format: frontmatter
+    create: true
+    i18n: true
+    fields:
+      - { label: Title, name: title, widget: string, i18n: true }
+      - label: Navigation
+        name: eleventyNavigation
+        widget: object
+        required: false
+        i18n: true
+        fields:
+          - { label: Menu label, name: key, widget: string, i18n: true }
+          - { label: Order, name: order, widget: number, value_type: int, i18n: duplicate }
+      - label: Translation status
+        name: translation
+        widget: select
+        options: [machine-draft, pending, reviewed]
+        required: false
+        i18n: true
+      - { label: Template engine, name: templateEngineOverride, widget: hidden, default: md, i18n: duplicate }
+      - { label: Body, name: body, widget: richtext, i18n: true }

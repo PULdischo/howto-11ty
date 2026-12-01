@@ -1,0 +1,29 @@
+@import url('https://fonts.googleapis.com/css2?family=Major+Mono+Display&family=Ubuntu:ital@1&display=swap');
+
+h1,h2,h3,h4 {
+    font-family: 'Major Mono Display', monospace;
+}
+
+p {
+    font-family: 'Ubuntu', sans-serif;
+}
+
+code {
+    color:blueviolet
+}
+/* Wide tables scroll inside their own box on small screens instead of widening the page. */
+main table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+}
+
+/* Wide screens: page links get their own full-width row under the logo, language switch and search. */
+@media (min-width: 1400px) {
+    .navbar > .container {
+        flex-wrap: wrap;
+    }
+    #site-nav {
+        flex-basis: 100%;
+    }
+}

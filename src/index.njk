@@ -1,0 +1,21 @@
+---
+layout: false
+eleventyExcludeFromCollections: true
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>howto-11ty</title>
+  <meta name="robots" content="noindex">
+  <script>
+    // Send Spanish-language browsers to /es/, everyone else to /en/.
+    const lang = (navigator.languages || [navigator.language]).find(Boolean) || "en";
+    location.replace(lang.toLowerCase().startsWith("es") ? "{{ '/es/' | htmlBaseUrl }}" : "{{ '/en/' | htmlBaseUrl }}");
+  </script>
+</head>
+<body>
+  <p><a href="/en/">English</a> · <a href="/es/" lang="es">Español</a></p>
+</body>
+</html>

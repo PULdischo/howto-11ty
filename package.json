@@ -2,24 +2,34 @@
   "name": "howto-11ty",
   "version": "1.0.0",
   "description": "This is an informal space to share ideas, experience and links related to 11ty",
-  "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "build": "eleventy",
+    "postbuild": "pagefind --site _site",
+    "serve": "eleventy --serve",
+    "serve:search": "npm run build && pagefind --site _site --serve"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/upenndigitalscholarship/howto-11ty.git"
+    "url": "git+https://github.com/PULdischo/howto-11ty.git"
   },
   "keywords": [],
   "author": "",
-  "license": "ISC",
+  "license": "MIT",
   "bugs": {
-    "url": "https://github.com/upenndigitalscholarship/howto-11ty/issues"
+    "url": "https://github.com/PULdischo/howto-11ty/issues"
   },
-  "homepage": "https://github.com/upenndigitalscholarship/howto-11ty#readme",
-  "dependencies": {
-    "@11ty/eleventy": "^2.0.0-canary.18",
-    "bootstrap": "^5.2.3",
-    "pagefind": "^0.10.3"
+  "homepage": "https://github.com/PULdischo/howto-11ty#readme",
+  "type": "module",
+  "private": true,
+  "devDependencies": {
+    "@11ty/eleventy": "4.0.0-alpha.12",
+    "@11ty/eleventy-navigation": "^1.0.5",
+    "@11ty/eleventy-plugin-syntaxhighlight": "^5.0.2",
+    "bootstrap": "^5.3.9",
+    "pagefind": "^1.6.0",
+    "prismjs": "^1.30.0"
+  },
+  "engines": {
+    "node": ">=22.15"
   }
 }

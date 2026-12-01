@@ -1,0 +1,13 @@
+---
+eleventyExcludeFromCollections: true
+---
+<h1>howto-11ty</h1>
+
+<p>This is an informal space to share ideas, experience and links related to <a href="https://www.11ty.dev/docs/">11ty</a>.</p>
+
+{% set navPages = collections.en | eleventyNavigation %}
+<ol>
+{%- for entry in navPages %}
+  <li><a href="{{ entry.url }}">{{ entry.title }}</a></li>
+{%- endfor %}
+</ol>
