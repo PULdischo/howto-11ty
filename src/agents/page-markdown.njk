@@ -1,0 +1,11 @@
+---
+# A Markdown copy of every tutorial page for AI agents: /en/search/ -> /en/search.md
+pagination:
+  data: collections.agentPages
+  size: 1
+  alias: item
+permalink: "{{ item.url | mdUrl }}"
+layout: false
+eleventyExcludeFromCollections: true
+---
+{% include "agent-page.njk" %}

@@ -1,5 +1,6 @@
 ---
 title: Primeros pasos
+description: "Instala Node y Eleventy y ejecuta un primer sitio en tu computadora."
 eleventyNavigation:
   key: Primeros pasos
   order: 1

@@ -1,5 +1,6 @@
 ---
 title: Getting Started
+description: "Install Node and Eleventy and run a first site on your computer."
 eleventyNavigation:
   key: Getting Started
   order: 1

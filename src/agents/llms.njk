@@ -1,0 +1,44 @@
+---
+# llms.txt (https://llmstxt.org): an index for AI agents.
+# /llms.txt (English, with links to both languages), /en/llms.txt and /es/llms.txt.
+pagination:
+  data: indexes
+  size: 1
+  alias: index
+indexes: [root, en, es]
+permalink: "{{ '' if index == 'root' else index + '/' }}llms.txt"
+layout: false
+eleventyExcludeFromCollections: true
+---
+{%- set lang = "en" if index == "root" else index -%}
+{%- set other = "es" if lang == "en" else "en" -%}
+{%- set a = agents[lang] -%}
+{%- set base = site.url + ("/" | htmlBaseUrl) -%}
+# {{ site.title }} ({{ i18n[lang].languageName }})
+
+> {{ a.summary | safe }}
+
+{{ a.intro | safe }}
+
+{% for rule in a.conventions -%}
+- {{ rule | safe }}
+{% endfor %}
+{{ a.languageNote | safe }}
+
+{{ a.htmlNote | safe }}
+{% if index == "root" %}
+## Languages
+
+- [English]({{ base }}en/llms.txt): English index (source text)
+- [Español]({{ base }}es/llms.txt): Spanish index (machine-drafted translation, under review)
+{% endif %}
+## {{ a.pages }}
+
+{% for item in collections[lang + "Pages"] -%}
+- [{{ item.data.title | safe }}]({{ site.url }}{{ item.url | mdUrl | htmlBaseUrl }}): {{ item.data.description | safe }}
+{% endfor %}
+## {{ a.optional }}
+
+- [{{ lang }}/llms-full.txt]({{ base }}{{ lang }}/llms-full.txt): {{ a.fullText | safe }}
+- [{{ other }}/llms.txt]({{ base }}{{ other }}/llms.txt): {{ a.otherLanguage | safe }}
+- [Source code](https://github.com/PULdischo/howto-11ty): GitHub

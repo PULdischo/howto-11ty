@@ -1,6 +1,7 @@
 import { HtmlBasePlugin, I18nPlugin } from "@11ty/eleventy";
 import navigationPlugin from "@11ty/eleventy-navigation";
 import syntaxHighlight from "@11ty/eleventy-plugin-syntaxhighlight";
+import { readFileSync } from "node:fs";
 
 /** @param {import("@11ty/eleventy/UserConfig").default} eleventyConfig */
 export default function (eleventyConfig) {
@@ -17,7 +18,36 @@ export default function (eleventyConfig) {
   // One collection per language (collections.en, collections.es) for navigation.
   for (const lang of ["en", "es"]) {
     eleventyConfig.addCollection(lang, (api) => api.getFilteredByGlob(`src/${lang}/**/*`));
+    // Tutorial pages only (Markdown files), in menu order: used for the agent-readable files.
+    eleventyConfig.addCollection(`${lang}Pages`, (api) =>
+      api
+        .getFilteredByGlob(`src/${lang}/*.md`)
+        .sort((a, b) => (a.data.eleventyNavigation?.order ?? 99) - (b.data.eleventyNavigation?.order ?? 99)),
+    );
   }
+
+  eleventyConfig.addCollection("agentPages", (api) => api.getFilteredByGlob("src/{en,es}/*.md"));
+
+  // Agent-readable copies: /en/search/ -> /en/search.md
+  eleventyConfig.addFilter("mdUrl", (url) => url.replace(/\/$/, ".md"));
+
+  // The Markdown source of a page, without front matter, with site links made absolute.
+  // Links to other tutorial pages point to their Markdown copies. Code (fenced and inline) is left untouched.
+  eleventyConfig.addFilter("markdownSource", (inputPath, base) => {
+    const body = readFileSync(inputPath, "utf8").replace(/^---\n[\s\S]*?\n---\n+/, "");
+    return body
+      .split(/(^[ \t]*```[\s\S]*?^[ \t]*```|`[^`\n]*`)/m)
+      .map((part, i) =>
+        i % 2
+          ? part
+          : part
+              .replace(/\]\(\/((?:en|es)\/[\w-]+)\/(#[\w-]+)?\)/g, (_, path, hash = "") => `](${base}${path}.md${hash})`)
+              .replace(/\]\(\/(?!\/)/g, `](${base}`)
+              .replace(/(href|src)="\/(?!\/)/g, `$1="${base}`),
+      )
+      .join("")
+      .trim();
+  });
 
   eleventyConfig.addPassthroughCopy({ "src/assets": "assets" });
   // Sveltia CMS: copy admin/ as-is and don't render admin/index.html as a template.

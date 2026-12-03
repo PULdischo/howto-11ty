@@ -1,5 +1,6 @@
 ---
 title: How 11ty Works
+description: "How Eleventy turns input files, layouts, front matter and data into a website."
 eleventyNavigation:
   key: How 11ty Works
   order: 2

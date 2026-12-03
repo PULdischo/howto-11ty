@@ -10,6 +10,16 @@
   <link rel="alternate" hreflang="{{ link.lang }}" href="{{ site.url }}{{ link.url | htmlBaseUrl }}">
   {%- endfor %}
   <link rel="alternate" hreflang="x-default" href="{{ site.url }}{{ '/' | htmlBaseUrl }}">
+  {%- if description %}
+  <meta name="description" content="{{ description }}">
+  {%- endif %}
+  {#- Tutorial pages also exist as Markdown for AI agents (see src/agents/). #}
+  {%- set isTutorial = page.inputPath.endsWith(".md") and page.lang %}
+  {%- if isTutorial %}
+  {%- for link in page.url | locale_links({ includeCurrent: true }) %}
+  <link rel="alternate" type="text/markdown" hreflang="{{ link.lang }}" href="{{ link.url | mdUrl }}">
+  {%- endfor %}
+  {%- endif %}
   <link rel="stylesheet" href="/assets/vendor/bootstrap.min.css">
   <link rel="stylesheet" href="/assets/vendor/prism.min.css">
   <link rel="stylesheet" href="/pagefind/pagefind-component-ui.css">

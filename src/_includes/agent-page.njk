@@ -1,0 +1,25 @@
+{#- One tutorial page as Markdown for AI agents. Expects `item` (a collection item). -#}
+---
+title: {{ item.data.title | dump | safe }}
+description: {{ item.data.description | dump | safe }}
+lang: {{ item.data.lang }}
+url: {{ site.url }}{{ item.url | htmlBaseUrl }}
+translation: {{ item.data.translation or "original" }}
+{%- if item.data.lang != "en" %}
+source_language: en
+{%- endif %}
+alternates:
+{%- for link in item.url | locale_links %}
+  - lang: {{ link.lang }}
+    markdown: {{ site.url }}{{ link.url | mdUrl | htmlBaseUrl }}
+    html: {{ site.url }}{{ link.url | htmlBaseUrl }}
+{%- endfor %}
+---
+
+# {{ item.data.title | safe }}
+
+{% if item.data.translation == "machine-draft" -%}
+> {{ i18n[item.data.lang].machineDraft | safe }} {{ agents[item.data.lang].sourceText | safe }} {{ site.url }}{{ item.url | locale_url("en") | mdUrl | htmlBaseUrl }}
+
+{% endif -%}
+{{ item.inputPath | markdownSource(site.url + ("/" | htmlBaseUrl)) | safe }}

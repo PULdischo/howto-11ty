@@ -1,5 +1,6 @@
 ---
 title: Datos
+description: "Leer archivos de datos JSON, YAML y JavaScript, y crear una página por registro con paginación."
 eleventyNavigation:
   key: Datos
   order: 4

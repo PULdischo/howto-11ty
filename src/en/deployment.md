@@ -1,5 +1,6 @@
 ---
 title: Deployment
+description: "Publish the site with GitHub Pages and Actions, Netlify, or FTP to a cPanel host."
 eleventyNavigation:
   key: Deployment
   order: 10

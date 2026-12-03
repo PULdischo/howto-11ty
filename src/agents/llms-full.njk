@@ -1,0 +1,15 @@
+---
+# Every tutorial page in one language, in menu order, in one file for AI agents.
+pagination:
+  data: langs
+  size: 1
+  alias: lang
+langs: [en, es]
+permalink: "{{ lang }}/llms-full.txt"
+layout: false
+eleventyExcludeFromCollections: true
+---
+{% for item in collections[lang + "Pages"] -%}
+{% include "agent-page.njk" %}
+
+{% endfor %}

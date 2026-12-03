@@ -1,5 +1,6 @@
 ---
 title: Sitios multilingües
+description: "Crear un sitio en varios idiomas con carpetas por idioma y el plugin I18n, con este sitio como ejemplo."
 eleventyNavigation:
   key: Sitios multilingües
   order: 5

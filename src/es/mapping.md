@@ -1,5 +1,6 @@
 ---
 title: Mapas
+description: "Generar GeoJSON a partir de tus páginas y mostrar cada elemento en un mapa de Leaflet."
 eleventyNavigation:
   key: Mapas
   order: 8

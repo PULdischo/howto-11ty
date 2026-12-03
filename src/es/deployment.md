@@ -1,5 +1,6 @@
 ---
 title: Publicación
+description: "Publicar el sitio con GitHub Pages y Actions, Netlify o FTP a un servidor cPanel."
 eleventyNavigation:
   key: Publicación
   order: 10
