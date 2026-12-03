@@ -1,5 +1,6 @@
 ---
 title: Search
+description: "Add full-text search with Pagefind, including multilingual indexes and a path prefix."
 eleventyNavigation:
   key: Search
   order: 9
@@ -30,6 +31,8 @@ In **package.json**, add a `postbuild` script. npm runs it automatically after `
 ```
 
 Use `npm run build` in your deploy workflow (see [Deployment](/en/deployment/)), so the index is built every time.
+
+To also index while `npm run serve` is running, run Pagefind from the Eleventy config instead. See [Configuration](/en/configuration/), "Run code after each build: Pagefind".
 
 ## 3. Add the search box
 

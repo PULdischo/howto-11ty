@@ -1,5 +1,6 @@
 ---
 title: Búsqueda
+description: "Añadir búsqueda de texto completo con Pagefind, con índices por idioma y prefijo de ruta."
 eleventyNavigation:
   key: Búsqueda
   order: 9
@@ -31,6 +32,8 @@ En **package.json**, añada un script `postbuild`. npm lo ejecuta automáticamen
 ```
 
 Use `npm run build` en su flujo de publicación (vea [Publicación](/es/deployment/)) para que el índice se genere cada vez.
+
+Para indexar también mientras `npm run serve` está en marcha, ejecute Pagefind desde la configuración de Eleventy. Vea [Configuración](/es/configuration/), "Ejecutar código después de cada compilación: Pagefind".
 
 ## 3. Añada el buscador
 

@@ -27,6 +27,7 @@ collections:
     i18n: true
     fields:
       - { label: Title, name: title, widget: string, i18n: true }
+      - { label: Description, name: description, widget: text, required: false, i18n: true, hint: "One sentence. Used in search results and in llms.txt for AI agents." }
       - label: Navigation
         name: eleventyNavigation
         widget: object

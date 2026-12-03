@@ -1,5 +1,6 @@
 ---
 title: Multilingual Sites
+description: "Build a site in several languages with language folders and the I18n plugin, using this site as the example."
 eleventyNavigation:
   key: Multilingual Sites
   order: 5

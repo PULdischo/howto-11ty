@@ -1,5 +1,6 @@
 ---
 title: Configuration
+description: "The eleventy.config.js file: passthrough copy, plugins, filters, collections, events and ignores."
 eleventyNavigation:
   key: Configuration
   order: 3
@@ -149,6 +150,31 @@ eleventyConfig.addTransform("example", function (content) {
   return content; // ...modify and return the HTML
 });
 ```
+
+## Run code after each build: Pagefind
+
+Eleventy fires events you can hook into. `eleventy.after` runs when a build finishes, including every rebuild while `npm run serve` is running. This makes it a good place to build the [Pagefind](/en/search/) search index, so search also works on the dev server:
+
+```js
+import * as pagefind from "pagefind";
+
+export default function (eleventyConfig) {
+  // ...plugins, passthrough copy, etc.
+
+  eleventyConfig.on("eleventy.after", async ({ directories }) => {
+    const { index } = await pagefind.createIndex();
+    await index.addDirectory({ path: directories.output });
+    await index.writeFiles({ outputPath: `${directories.output}pagefind` });
+    await pagefind.close();
+  });
+}
+```
+
+This uses Pagefind's Node API, which comes with the `pagefind` package (`npm install --save-dev pagefind`). `directories.output` is the output folder, normally `./_site/`, so the index lands in `_site/pagefind/`.
+
+Choose **one** way to run Pagefind. If you use this event, remove the `postbuild` script from package.json described on the [Search](/en/search/) page, or the index is built twice. The `postbuild` script is simpler, but it only runs on `npm run build`, so search on the dev server shows results from your last full build, or nothing at all.
+
+In Eleventy v4 the same event is also called `buildawesome.after`. Both names work.
 
 ## Ignoring files
 

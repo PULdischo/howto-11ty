@@ -1,3 +1,5 @@
-<footer>
-
+<footer class="container border-top py-3 small text-body-secondary">
+  {#- Pointers to the agent-readable versions (llms.txt and this page as Markdown). #}
+  {{ t.forAgents }}: <a href="/{{ page.lang or 'en' }}/llms.txt">llms.txt</a>
+  {%- if isTutorial %} · <a href="{{ page.url | mdUrl }}" type="text/markdown">{{ t.asMarkdown }}</a>{% endif %}
 </footer>

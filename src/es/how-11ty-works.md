@@ -1,5 +1,6 @@
 ---
 title: Cómo funciona 11ty
+description: "Cómo Eleventy convierte archivos de entrada, plantillas, front matter y datos en un sitio web."
 eleventyNavigation:
   key: Cómo funciona 11ty
   order: 2

@@ -1,5 +1,6 @@
 ---
 title: CMS
+description: "Add Sveltia CMS to an Eleventy site so editors can change content in the browser."
 eleventyNavigation:
   key: CMS
   order: 6

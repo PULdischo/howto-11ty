@@ -1,5 +1,6 @@
 ---
 title: Data
+description: "Read JSON, YAML and JavaScript data files, and make one page per record with pagination."
 eleventyNavigation:
   key: Data
   order: 4

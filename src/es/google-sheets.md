@@ -1,5 +1,6 @@
 ---
 title: Google Sheets
+description: "Usar una hoja de Google publicada como CMS ligero: una pestaña o todo el libro se convierte en páginas."
 eleventyNavigation:
   key: Google Sheets
   order: 7
@@ -20,12 +21,14 @@ Muchas personas encargadas de colecciones ya llevan sus registros en una hoja de
 
 Los dos enfoques se combinan bien: Sveltia para las páginas narrativas y una hoja para los registros.
 
+Esta página tiene dos recetas. **Los pasos 1 a 5** convierten una pestaña en páginas que diseñas tú. [Publicar toda la hoja de cálculo automáticamente](#whole-spreadsheet) genera páginas para todas las pestañas y columnas sin trabajar en plantillas.
+
 ## 1. Prepara la hoja
 
-- **La fila 1 contiene los nombres de los campos.** Usa nombres cortos, en minúsculas y sin espacios (`title`, `creator`, `year`). Son las claves que usarás en las plantillas.
+- **La fila 1 contiene los nombres de los campos.** Son las claves que usarás en las plantillas. Lo más cómodo son nombres cortos en minúsculas (`title`, `creator`, `year`), pero también funcionan encabezados legibles: el código del paso 3 convierte "PUL Point of Contact" en `pul_point_of_contact`.
 - **Una fila por registro.** Sin celdas combinadas, sin filas vacías en medio y sin notas debajo de la tabla.
 - **Una columna `id`** con un valor corto, único y permanente para cada fila (`voronet-church`). Se convierte en la URL de la página, así que no lo cambies una vez que la página sea pública.
-- **Una columna `published`** con `yes` o `no`. Solo se generan las filas con `yes`, así que se pueden preparar borradores en la hoja sin riesgo.
+- **Una columna `published`** con `yes` o `no` (opcional, pero recomendable). Solo se generan las filas con `yes`, así que se pueden preparar borradores en la hoja sin riesgo. Si la hoja no tiene columna `published`, se generan todas las filas.
 - **Listas en una sola celda**, separadas por punto y coma: `frescoes; monasteries`.
 - Columnas opcionales `latitude` y `longitude`, si quieres un [mapa](/es/mapping/).
 
@@ -51,7 +54,12 @@ Ten en cuenta lo siguiente:
 - En cuentas de trabajo o de una institución educativa, el equipo de administración puede haber desactivado la publicación. Si "Publicar en la Web" no aparece o está desactivado en tu cuenta de Princeton, consulta con IT o usa una hoja de una cuenta que sí pueda publicar.
 - Para retirar los datos, usa **Publicar en la Web → Contenido publicado y configuración → Dejar de publicar**.
 
-(Google no documenta el formato de la URL. El patrón `output=csv` es el que genera hoy el diálogo de publicación, pero no hay garantía de que se mantenga.)
+Funcionan dos formas del enlace (comprobado en diciembre de 2026):
+
+- `…/pub?output=csv`: la que obtienes al publicar el **documento completo** como CSV. Devuelve la primera pestaña.
+- `…/pub?gid=0&single=true&output=csv`: una pestaña concreta. `gid` es el número de la pestaña, que aparece en la barra de direcciones de la hoja.
+
+Google redirige el enlace a una dirección de `googleusercontent.com`. Eleventy Fetch sigue la redirección, así que no hay nada que configurar. Google no documenta formalmente este formato de URL; si una construcción recibe de pronto una página web en lugar de CSV, vuelve a copiar el enlace desde el diálogo de publicación.
 
 ## 3. Carga la hoja como datos de Eleventy
 
@@ -75,6 +83,10 @@ const SHEET_URL = process.env.SHEET_CSV_URL ||
 // Una copia de la hoja guardada en el repositorio, por si no se puede acceder a Google.
 const FALLBACK = new URL("../../data/items.csv", import.meta.url);
 
+// Convierte encabezados como "PUL Point of Contact" en claves como "pul_point_of_contact".
+const toKey = (header) =>
+  header.trim().toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
+
 async function getCsv() {
   try {
     // Descarga como máximo una vez al día; las siguientes construcciones usan la copia en .cache/
@@ -87,13 +99,13 @@ async function getCsv() {
 
 export default async function () {
   const rows = parse(await getCsv(), {
-    columns: true,           // usa la fila de encabezado como nombres de campo
+    columns: (headers) => headers.map(toKey), // fila de encabezado → nombres de campo
     skip_empty_lines: true,
     trim: true,              // quita espacios sobrantes alrededor de los valores
   });
 
   return rows
-    .filter((row) => row.published.toLowerCase() === "yes")
+    .filter((row) => (row.published ?? "yes").toLowerCase() === "yes")
     .map((row) => ({
       ...row,
       year: row.year ? Number(row.year) : null,
@@ -105,6 +117,8 @@ export default async function () {
 ```
 
 Qué hace cada parte:
+- **Los encabezados se convierten en claves.** `toKey` pasa cada encabezado a minúsculas y cambia espacios y signos por `_`, así que cada columna se puede usar como `item.algun_nombre` en las plantillas.
+- **El filtro `published`.** Se omiten las filas marcadas con cualquier valor distinto de `yes`. Una hoja sin columna `published` genera todas las filas.
 - **Todos los valores de un CSV son texto.** El `map` convierte los números en números y las listas separadas por punto y coma en arrays, para que puedas ordenar por año o recorrer los temas.
 - **Caché.** Eleventy Fetch guarda la descarga en una carpeta `.cache/` y la reutiliza durante un día (`duration: "1d"`), así que `npm run serve` no consulta Google cada vez que guardas un archivo. Añade `.cache` a `.gitignore`. Para ver de inmediato un cambio de la hoja, borra `.cache/` y vuelve a generar el sitio.
 - **Si no se puede acceder a Google, la construcción sigue funcionando.** Eleventy Fetch usa la última copia en caché si existe, aunque haya caducado. Si no hay caché, el `catch` lee `data/items.csv`, una copia de la hoja guardada en el repositorio. Actualiza esa copia de vez en cuando con **Archivo → Descargar → Valores separados por comas**.
@@ -131,7 +145,7 @@ permalink: "items/{{ item.id | slugify }}/"
 {% endif %}
 ```
 
-Usa `slugify`, no el antiguo filtro `slug`, que se eliminó en [Eleventy v4](/es/v4/).
+Usa `slugify`, no el antiguo filtro `slug`, que se eliminó en [Eleventy v4](/es/v4/). ¿No hay columna `id`? Usa cualquier columna con valores únicos que no vayan a cambiar, como `item.title | slugify`. Si dos filas producen la misma URL, la construcción se detiene con un error.
 
 Luego añade una página de lista, por ejemplo `src/items/index.njk`:
 
@@ -183,6 +197,210 @@ Dos detalles de GitHub:
 - En repositorios públicos, GitHub desactiva la programación tras 60 días sin actividad en el repositorio. Avisa antes por correo, y puedes volver a activarla desde la pestaña Actions.
 
 Si el equipo editor quiere un botón dentro de la propia hoja, un pequeño Google Apps Script puede llamar a la API de GitHub para iniciar el flujo. Eso requiere guardar un token de GitHub en el script, así que hay que configurarlo con cuidado. Queda fuera de esta receta.
+
+<h2 id="whole-spreadsheet">Publicar toda la hoja de cálculo automáticamente</h2>
+
+Los pasos 1 a 5 producen páginas diseñadas por ti, a partir de una pestaña. A veces solo quieres que el sitio muestre **lo que haya en la hoja de cálculo**: todas las pestañas y todas las columnas, incluidas las que el equipo añada el mes que viene. Esta variante lo hace con un archivo de datos y dos plantillas que nunca hay que editar.
+
+Lo que obtienes:
+- **Una página por pestaña**, con una tabla de todas sus columnas, en `/nombre-de-pestana/`.
+- **Una página por fila**, con cada campo completado y su encabezado como etiqueta, en `/nombre-de-pestana/titulo-de-fila/`.
+- **Las pestañas pueden tener columnas distintas.** Cada pestaña usa su propia fila de encabezado.
+
+Convenciones para quienes editan la hoja:
+- **La fila 1 de cada pestaña contiene los encabezados.** Escríbelos como quieras ("Fecha de adquisición", "PUL Point of Contact"); se muestran como etiquetas.
+- **La primera columna da nombre a cada fila.** Se convierte en la URL y el título de la página. Si una pestaña tiene una columna `id`, la URL sale de ella y el título de la primera columna restante.
+- **Empieza el nombre de una pestaña o columna con `_`** (`_notas`, `_contacto interno`) para dejarla fuera del sitio.
+- **Una columna `published`** (opcional) funciona como en el paso 1: solo aparecen las filas con `yes`.
+- Las filas vacías se omiten. Dos filas con el mismo nombre reciben URL distintas (`ana-perez`, `ana-perez-2`).
+
+El `_` solo deja el contenido fuera de tu **sitio**. El archivo publicado lo sigue conteniendo, así que cualquiera con el enlace puede leerlo. No pongas datos privados en una hoja de cálculo publicada.
+
+### Publica toda la hoja de cálculo como Excel
+
+Un CSV solo contiene una pestaña, así que publica el libro como archivo de Excel: **Archivo → Compartir → Publicar en la Web**, elige **Documento completo** y **Microsoft Excel (.xlsx)** y copia el enlace. Termina en `pub?output=xlsx`. Google añade automáticamente las pestañas nuevas a este archivo, siempre que esté activada la opción de volver a publicar automáticamente al hacer cambios.
+
+### El archivo de datos
+
+Instala [Eleventy Fetch](https://www.11ty.dev/docs/plugins/fetch/) y [read-excel-file](https://www.npmjs.com/package/read-excel-file), que lee todas las pestañas de un archivo `.xlsx`:
+
+```bash
+npm install -D @11ty/eleventy-fetch read-excel-file
+```
+
+`src/_data/workbook.js`:
+
+```js
+import Fetch from "@11ty/eleventy-fetch";
+import readExcelFile from "read-excel-file/node";
+import { readFile } from "node:fs/promises";
+
+// Enlace de "Publicar en la Web" de la hoja de cálculo COMPLETA, como Microsoft Excel (.xlsx).
+// WORKBOOK_URL permite cambiarlo.
+const WORKBOOK_URL = process.env.WORKBOOK_URL ||
+  "https://docs.google.com/spreadsheets/d/e/YOUR-SHEET-ID/pub?output=xlsx";
+
+// Una copia de la hoja de cálculo guardada en el repositorio, por si no se puede acceder a Google.
+const FALLBACK = new URL("../../data/workbook.xlsx", import.meta.url);
+
+// "Primary Audience" → "primary-audience" (para las URL)
+const slugify = (text) =>
+  String(text).normalize("NFKD").replace(/[̀-ͯ]/g, "")
+    .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+// Convierte el valor de una celda en texto para mostrarlo.
+function show(value) {
+  if (value == null) return "";
+  if (value instanceof Date) return value.toISOString().slice(0, 10); // 2026-12-01
+  return String(value).trim();
+}
+
+async function getWorkbook() {
+  try {
+    // Descarga como máximo una vez al día; las siguientes construcciones usan la copia en .cache/
+    return await Fetch(WORKBOOK_URL, { duration: "1d", type: "buffer" });
+  } catch (error) {
+    console.warn(`[workbook] Could not fetch the spreadsheet (${error.message}). Using data/workbook.xlsx instead.`);
+    return readFile(FALLBACK);
+  }
+}
+
+export default async function () {
+  const sheets = await readExcelFile(await getWorkbook());
+  const tabs = [];
+  const records = [];
+
+  for (const { sheet, data } of sheets) {
+    if (sheet.startsWith("_")) continue; // las pestañas como "_notas" no se publican
+    const [header = [], ...rows] = data;
+
+    const columns = header.map((label, index) => {
+      const text = show(label) || `Column ${index + 1}`;
+      return { index, label: text, hidden: text.startsWith("_") || /^published$/i.test(text) };
+    });
+    const visible = columns.filter((column) => !column.hidden);
+    const published = columns.find((column) => /^published$/i.test(column.label));
+    // Las URL salen de una columna "id" si existe; si no, de la primera columna.
+    // El título de la página es la primera columna que no sea "id".
+    const explicitId = columns.find((column) => /^id$/i.test(column.label));
+    const idColumn = explicitId ?? visible[0];
+    const titleColumn = visible.find((column) => column !== explicitId) ?? visible[0];
+
+    const tab = { name: sheet, slug: slugify(sheet), columns: visible.map((c) => c.label), records: [] };
+    const usedSlugs = new Set();
+
+    for (const row of rows) {
+      if (row.every((cell) => show(cell) === "")) continue;                       // fila vacía
+      if (published && show(row[published.index]).toLowerCase() !== "yes") continue; // no publicada
+
+      let slug = slugify(show(row[idColumn?.index])) || "row";
+      for (let n = 2; usedSlugs.has(slug); n++) slug = `${slugify(show(row[idColumn.index])) || "row"}-${n}`;
+      usedSlugs.add(slug);
+
+      const record = {
+        tab: sheet,
+        tabSlug: tab.slug,
+        slug,
+        title: show(row[titleColumn?.index]) || slug,
+        fields: visible.map((column) => {
+          const value = show(row[column.index]);
+          return { label: column.label, value, isLink: /^https?:\/\/\S+$/.test(value) };
+        }),
+      };
+      tab.records.push(record);
+      records.push(record);
+    }
+    tabs.push(tab);
+  }
+
+  return { tabs, records };
+}
+```
+
+Cómo funciona:
+- `readExcelFile` devuelve cada pestaña como `{ sheet, data }`, donde `data` es una lista de filas. Los números llegan como números y las celdas de fecha como fechas. `show()` da a las fechas el formato `2026-12-01`.
+- El archivo devuelve `workbook.tabs` (cada pestaña con sus etiquetas de columna y sus registros) y `workbook.records` (todas las filas de todas las pestañas). Las dos plantillas de abajo paginan sobre ellos.
+- La caché y la copia de respaldo funcionan como en el paso 3. Guarda una copia reciente como `data/workbook.xlsx` (**Archivo → Descargar → Microsoft Excel**).
+
+### Las plantillas
+
+`src/tabs.njk` crea una página por pestaña:
+
+```njk
+---
+pagination:
+  data: workbook.tabs
+  size: 1
+  alias: tab
+permalink: "{{ tab.slug }}/"
+---
+<h1>{{ tab.name }}</h1>
+<p>{{ tab.records.length }} records</p>
+<table>
+  <thead>
+    <tr>{% for label in tab.columns %}<th>{{ label }}</th>{% endfor %}</tr>
+  </thead>
+  <tbody>
+    {% for record in tab.records %}
+    <tr>
+      {% for field in record.fields %}
+      <td>{% if loop.first %}<a href="/{{ tab.slug }}/{{ record.slug }}/">{{ field.value }}</a>{% elif field.isLink %}<a href="{{ field.value }}">{{ field.value }}</a>{% else %}{{ field.value }}{% endif %}</td>
+      {% endfor %}
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+```
+
+`src/records.njk` crea una página por fila. Los campos vacíos se omiten y las direcciones web se convierten en enlaces:
+
+```njk
+---
+pagination:
+  data: workbook.records
+  size: 1
+  alias: record
+permalink: "{{ record.tabSlug }}/{{ record.slug }}/"
+---
+<p><a href="/{{ record.tabSlug }}/">{{ record.tab }}</a></p>
+<h1>{{ record.title }}</h1>
+<dl>
+  {% for field in record.fields %}{% if field.value %}
+  <dt>{{ field.label }}</dt>
+  <dd>{% if field.isLink %}<a href="{{ field.value }}">{{ field.value }}</a>{% else %}{{ field.value }}{% endif %}</dd>
+  {% endif %}{% endfor %}
+</dl>
+```
+
+Una página de inicio que lista las pestañas, `src/index.njk`:
+
+```njk
+---
+permalink: /
+---
+<h1>All tabs</h1>
+<ul>
+  {% for tab in workbook.tabs %}
+  <li><a href="/{{ tab.slug }}/">{{ tab.name }}</a> ({{ tab.records.length }})</li>
+  {% endfor %}
+</ul>
+```
+
+Añade tu plantilla base (`layout: default.njk`, o la que use tu sitio) al front matter de cada plantilla. La reconstrucción programada funciona igual que en el paso 5.
+
+**Probado** (diciembre de 2026, Eleventy 4.0.0-alpha.12, read-excel-file 9.3.20) con una hoja de cálculo de seis pestañas publicada desde Google Sheets, y sin conexión con un libro que tenía columnas distintas en cada pestaña, una pestaña y una columna con `_`, una columna `published`, fechas, filas vacías y nombres repetidos.
+
+### De automático a diseñado
+
+Empieza con las páginas automáticas y después diseña las pestañas que lo merezcan. Una plantilla propia puede recorrer los registros de una sola pestaña y presentarlos como quieras:
+
+```njk
+{% for record in workbook.records %}{% if record.tabSlug == "objects" %}
+  ...
+{% endif %}{% endfor %}
+```
+
+Cuando una pestaña necesite un diseño propio, pásala a la receta CSV de los pasos 1 a 5 y deja las páginas automáticas para el resto.
 
 <h2 id="option-b">Opción B: guardar el CSV en el repositorio</h2>
 

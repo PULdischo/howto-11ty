@@ -1,5 +1,6 @@
 ---
 title: Mapping
+description: "Generate GeoJSON from your pages and show every item on a Leaflet map."
 eleventyNavigation:
   key: Mapping
   order: 8

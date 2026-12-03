@@ -1,5 +1,6 @@
 ---
 title: Configuración
+description: "El archivo eleventy.config.js: passthrough copy, plugins, filtros, colecciones, eventos y archivos ignorados."
 eleventyNavigation:
   key: Configuración
   order: 3
@@ -150,6 +151,31 @@ eleventyConfig.addTransform("example", function (content) {
   return content; // ...modifica y devuelve el HTML
 });
 ```
+
+## Ejecutar código después de cada compilación: Pagefind
+
+Eleventy emite eventos a los que puedes conectarte. `eleventy.after` se ejecuta cuando termina una compilación, incluida cada recompilación mientras `npm run serve` está en marcha. Por eso es un buen lugar para generar el índice de búsqueda de [Pagefind](/es/search/), de modo que la búsqueda también funcione en el servidor de desarrollo:
+
+```js
+import * as pagefind from "pagefind";
+
+export default function (eleventyConfig) {
+  // ...plugins, passthrough copy, etc.
+
+  eleventyConfig.on("eleventy.after", async ({ directories }) => {
+    const { index } = await pagefind.createIndex();
+    await index.addDirectory({ path: directories.output });
+    await index.writeFiles({ outputPath: `${directories.output}pagefind` });
+    await pagefind.close();
+  });
+}
+```
+
+Esto usa la API de Node de Pagefind, que viene con el paquete `pagefind` (`npm install --save-dev pagefind`). `directories.output` es la carpeta de salida, normalmente `./_site/`, así que el índice queda en `_site/pagefind/`.
+
+Elige **una sola** forma de ejecutar Pagefind. Si usas este evento, quita de package.json el script `postbuild` descrito en la página de [Búsqueda](/es/search/); si no, el índice se genera dos veces. El script `postbuild` es más sencillo, pero solo se ejecuta con `npm run build`, así que la búsqueda en el servidor de desarrollo muestra resultados de tu última compilación completa, o ninguno.
+
+En Eleventy v4 el mismo evento también se llama `buildawesome.after`. Los dos nombres funcionan.
 
 ## Ignorar archivos
 
